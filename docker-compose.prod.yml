@@ -1,0 +1,204 @@
+# NanoLink MVP - Production Environment Override
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# This file contains production-specific configurations
+
+version: '3.8'
+
+services:
+  # ============================================================================
+  # Application Service - Production Overrides
+  # ============================================================================
+  app:
+    # Use pre-built image from registry (GitHub Container Registry)
+    # image: ghcr.io/magacho/nanolink:${VERSION:-latest}
+
+    # Or build from source with production optimizations
+    build:
+      context: .
+      dockerfile: Dockerfile
+      cache_from:
+        - nanolink-api:latest
+
+    ports:
+      # Only expose application port (no debug, no management port)
+      - "8080:8080"
+
+    environment:
+      # Production Profile
+      SPRING_PROFILES_ACTIVE: prod
+
+      # Production Database (use secrets in real deployment)
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+
+      # Production JVM Settings
+      JAVA_OPTS: "-Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/app/logs"
+
+      # Production Logging (JSON format for log aggregation)
+      LOGGING_LEVEL_ROOT: WARN
+      LOGGING_LEVEL_COM_NANOLINK: INFO
+      LOGGING_PATTERN_CONSOLE: '{"time":"%d{ISO8601}","level":"%level","thread":"%thread","logger":"%logger","message":"%message"}%n'
+
+      # Actuator Security (expose only health and metrics)
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,metrics,prometheus
+      MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS: never
+      MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED: "true"
+
+      # Production Base URL
+      NANOLINK_BASE_URL: ${BASE_URL}
+
+      # Connection Pool Optimization
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 20
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: 10
+      SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT: 30000
+      SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT: 600000
+      SPRING_DATASOURCE_HIKARI_MAX_LIFETIME: 1800000
+
+    volumes:
+      # Logs directory for persistence and debugging
+      - ./logs:/app/logs
+
+    # Production restart policy
+    restart: always
+
+    # Resource limits (Docker Compose 3.8+ supports this)
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '1.0'
+          memory: 1G
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+
+    # Production health check (more strict)
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "service=nanolink-api,environment=production"
+
+  # ============================================================================
+  # Database Service - Production Overrides
+  # ============================================================================
+  db:
+    # DO NOT expose PostgreSQL port in production
+    # ports:
+    #   - "5432:5432"  # SECURITY: Remove this in production
+
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+      # Production PostgreSQL tuning
+      POSTGRES_SHARED_BUFFERS: 512MB
+      POSTGRES_EFFECTIVE_CACHE_SIZE: 1536MB
+      POSTGRES_MAINTENANCE_WORK_MEM: 128MB
+      POSTGRES_MAX_CONNECTIONS: 100
+      POSTGRES_WORK_MEM: 5MB
+
+      # Write-Ahead Logging (WAL) configuration for durability
+      POSTGRES_WAL_BUFFERS: 16MB
+      POSTGRES_CHECKPOINT_COMPLETION_TARGET: 0.9
+
+    volumes:
+      # Production data volume
+      - postgres_data:/var/lib/postgresql/data
+
+      # Backup directory (mount host directory for backups)
+      - ./backups:/backups
+
+    # Production restart policy
+    restart: always
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+
+    # Production health check (more frequent)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "service=nanolink-db,environment=production"
+
+# ============================================================================
+# Production Volumes
+# ============================================================================
+volumes:
+  postgres_data:
+    name: nanolink_postgres_prod_data
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /var/lib/nanolink/postgres  # Use dedicated production path
+
+# ============================================================================
+# Production Notes
+# ============================================================================
+# Security Checklist:
+# ✓ Non-root user in containers
+# ✓ Database port NOT exposed externally
+# ✓ Resource limits configured
+# ✓ Health checks enabled
+# ✓ Restart policies configured
+# ✓ Logging with rotation
+# ✓ Secrets via environment variables (use Docker secrets or external vault)
+# ✓ Minimal actuator endpoints exposed
+#
+# Pre-deployment Checklist:
+# [ ] Set strong DB_PASSWORD in .env.prod
+# [ ] Configure BASE_URL for production domain
+# [ ] Set up backup script (cron job)
+# [ ] Configure firewall rules (only port 8080/443 open)
+# [ ] Set up SSL/TLS termination (nginx reverse proxy)
+# [ ] Configure monitoring (Prometheus/Grafana)
+# [ ] Test disaster recovery procedure
+# [ ] Document rollback procedure
+#
+# Deployment Commands:
+# docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# docker-compose -f docker-compose.yml -f docker-compose.prod.yml logs -f
+# docker-compose -f docker-compose.yml -f docker-compose.prod.yml ps
+#
+# Backup Command:
+# docker exec nanolink-db pg_dump -U $DB_USER $DB_NAME > backup_$(date +%Y%m%d_%H%M%S).sql
+
+# Generated by Claude Code - @DevOps
