@@ -12,7 +12,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: nanolink-api:latest
+    image: nanolink-mvp:dev
     container_name: nanolink-api
     ports:
       - "${APP_PORT:-8080}:8080"
