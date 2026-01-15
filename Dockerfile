@@ -1,12 +1,12 @@
 # NanoLink MVP - Multi-Stage Dockerfile
-# Base: Eclipse Temurin 21 (Official OpenJDK distribution)
+# Base: Amazon Corretto 21 (AWS OpenJDK distribution)
 # Stage 1: Build stage for compiling the application
 # Stage 2: Runtime stage for running the application
 
 # ============================================================================
 # Build Stage
 # ============================================================================
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-amazoncorretto-21 AS build
 
 WORKDIR /build
 
@@ -25,7 +25,7 @@ RUN mvn clean package -DskipTests -B
 # ============================================================================
 # Runtime Stage
 # ============================================================================
-FROM eclipse-temurin:21-jre-alpine
+FROM amazoncorretto:21-alpine
 
 # Metadata
 LABEL maintainer="NanoLink Team"
