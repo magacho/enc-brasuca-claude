@@ -1,0 +1,3 @@
+# Flyway migrations will be placed here
+# Naming convention: V{version}__{description}.sql
+# Example: V1__create_urls_table.sql
