@@ -34,6 +34,9 @@ O NanoLink é um serviço de encurtamento de URLs desenvolvido como MVP (Minimum
 | [ADR-002](ADR-002-database-schema.md) | Schema do Banco de Dados PostgreSQL | Accepted |
 | [ADR-003](ADR-003-package-structure.md) | Estrutura de Pacotes e Arquitetura em Camadas | Accepted |
 | [ADR-004](ADR-004-api-contracts.md) | Contratos da API REST | Accepted |
+| [ADR-005](ADR-005-url-shortening-algorithm.md) | Algoritmo de Encurtamento e Tratamento de Colisões | Accepted |
+| [ADR-006](ADR-006-testing-strategy.md) | Estratégia de Testes e Cobertura de Código | Accepted |
+| [ADR-007](ADR-007-database-migrations.md) | Database Migrations com Flyway | Accepted |
 
 ### Resumo das Decisões Principais
 
