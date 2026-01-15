@@ -1,0 +1,323 @@
+# Claude Code - AI DevOps Orchestrator Setup
+
+Conversão completa do sistema GEMINI.md para Claude Code com agentes especializados.
+
+## 📁 Estrutura de Arquivos
+
+```
+claude-agents/
+├── CLAUDE.md          # Contexto global do projeto
+├── architect.md       # Agente de Arquitetura
+├── product.md         # Agente de Product Management
+├── devops.md          # Agente de DevOps
+├── dev.md            # Agente de Desenvolvimento
+├── qa.md             # Agente de Quality Assurance
+├── skills/
+│   ├── task.md       # Skill /task
+│   └── plan.md       # Skill /plan
+└── README.md         # Este arquivo
+```
+
+## 🚀 Instalação
+
+### 1. Instalar Claude Code CLI
+
+```bash
+# macOS, Linux, WSL
+curl -fsSL https://claude.ai/install.sh | bash
+
+# Windows (PowerShell)
+irm https://claude.ai/install.ps1 | iex
+```
+
+### 2. Configurar Estrutura do Projeto
+
+No diretório raiz do seu projeto:
+
+```bash
+# Criar diretório de configuração
+mkdir -p .claude/agents
+mkdir -p .claude/skills
+
+# Copiar arquivo de contexto global
+cp CLAUDE.md ./
+
+# Copiar agentes para nível de usuário (disponível em todos os projetos)
+cp architect.md ~/.claude/agents/
+cp product.md ~/.claude/agents/
+cp devops.md ~/.claude/agents/
+cp dev.md ~/.claude/agents/
+cp qa.md ~/.claude/agents/
+
+# OU copiar para nível de projeto (específico deste projeto)
+cp architect.md ./.claude/agents/
+cp product.md ./.claude/agents/
+cp devops.md ./.claude/agents/
+cp dev.md ./.claude/agents/
+cp qa.md ./.claude/agents/
+
+# Copiar skills
+cp skills/task.md ./.claude/skills/
+cp skills/plan.md ./.claude/skills/
+```
+
+### 3. Iniciar Claude Code
+
+```bash
+cd /caminho/do/seu/projeto
+claude
+```
+
+## 👥 Agentes Disponíveis
+
+### @Architect
+Define arquitetura, cria diagramas Mermaid e ADRs.
+
+**Usar quando:**
+- Definir stack tecnológico
+- Tomar decisões arquiteturais
+- Criar documentação de arquitetura
+
+**Comandos:**
+- `/arch [contexto]` - Criar ADR e definir arquitetura
+
+### @Product
+Define requisitos, regras de negócio e critérios Gherkin.
+
+**Usar quando:**
+- Criar épicos e user stories
+- Definir acceptance criteria
+- Priorizar backlog
+
+**Comandos:**
+- `/req [ideia]` - Criar épico com user stories
+
+### @DevOps
+Cria Dockerfiles, CI/CD e infraestrutura.
+
+**Usar quando:**
+- Configurar ambientes
+- Criar pipelines
+- Gerenciar infraestrutura
+
+**Comandos:**
+- `/defenv [stack]` - Sugerir infraestrutura
+- `/env [stack]` - Gerar configurações (Docker, Terraform)
+- `/pipeline [tipo]` - Criar workflow CI/CD
+- `/build` - Executar build local
+
+### @Dev
+Implementa funcionalidades e testes.
+
+**Usar quando:**
+- Implementar features
+- Refatorar código
+- Adicionar testes
+
+**Comandos:**
+- `/code [issue-id]` - Implementar issue
+- `/commit [msg]` - Commit com assinatura
+- `/test [test]` - Executar testes
+- `/cover` - Gerar relatório de cobertura
+- `/gen-tests` - Gerar estrutura de testes
+
+### @QA
+Cria cenários de teste e encontra bugs.
+
+**Usar quando:**
+- Planejar testes
+- Criar automação
+- Validar qualidade
+
+**Comandos:**
+- (QA trabalha em conjunto com outros agentes)
+
+## 🎯 Comandos Slash (Skills)
+
+### `/task [descrição]`
+Criação rápida de task com issue.
+
+**Exemplo:**
+```
+/task Add validation for email field in registration form
+```
+
+**Fluxo:**
+1. Cria issue no GitHub
+2. Implementa mudanças
+3. Faz commit com assinatura
+4. Fecha issue com resumo
+
+### `/plan [feature]`
+Planejamento colaborativo com todos os agentes.
+
+**Exemplo:**
+```
+/plan Add two-factor authentication to login
+```
+
+**Fluxo:**
+1. @Product define user stories
+2. @Architect desenha solução
+3. @DevOps planeja infraestrutura
+4. @Dev estima esforço
+5. @QA define testes
+6. Gera documento completo
+7. Cria issues após aprovação
+
+## 📋 Workflow Completo
+
+### Fase 1: Definição e Arquitetura
+```bash
+# 1. Definir requisitos
+/req Implementar sistema de autenticação
+
+# 2. Definir arquitetura
+/arch Sistema de autenticação com JWT
+
+# 3. Sugerir infraestrutura
+/defenv Backend API com autenticação
+
+# 4. Gerar ambiente
+/env Docker com Spring Boot e PostgreSQL
+
+# 5. Planejar implementação
+/plan Sistema completo de autenticação
+```
+
+### Fase 2: Desenvolvimento
+```bash
+# 1. Criar task
+/task Implementar endpoint de login
+
+# 2. Implementar código
+/code 123
+
+# 3. Gerar testes
+/gen-tests
+
+# 4. Executar testes
+/test
+
+# 5. Commit
+/commit feat: implement login endpoint
+```
+
+### Fase 3: Build e Pipeline
+```bash
+# 1. Criar pipeline
+/pipeline full
+
+# 2. Build local
+/build
+```
+
+## ⚠️ Regras Importantes
+
+### Protocolo de Rastreabilidade
+
+**Commits:**
+```bash
+git commit -m "feat: implement feature" \
+  -m "Co-authored-by: Claude Agent <claude@ai.bot>" \
+  -m "X-Agent: @Dev"
+```
+
+**Issues:**
+- Sempre adicionar label `ai-generated`
+- Criar issue ANTES de começar trabalho
+- Fechar issue APÓS completar trabalho
+
+**Documentação:**
+- Adicionar rodapé: `> *Generated by Claude Code*`
+
+### Preferências de Código
+
+❌ **NÃO usar Lombok**
+- Código explícito é melhor para agentes de IA
+- Usar getters/setters explícitos
+- Construtores explícitos
+
+✅ **Usar:**
+- Código claro e explícito
+- Comentários significativos
+- Testes automatizados
+
+## 🔧 Comandos GitHub CLI Úteis
+
+```bash
+# Ver issue completa
+gh api repos/seu-user/seu-repo/issues/123
+
+# Listar issues abertas
+gh issue list
+
+# Criar issue
+gh issue create --title "Título" --body "Descrição" --label "bug"
+
+# Fechar issue
+gh issue close 123 --comment "Resolvido"
+
+# Criar PR
+gh pr create --title "Título" --body "Descrição"
+```
+
+## 🎨 Invocação de Agentes
+
+### Explícita
+```
+Use the architect agent to review the current system design
+```
+
+### Automática
+Os agentes são invocados automaticamente quando suas habilidades são necessárias, baseado na descrição de cada agente.
+
+## 📊 Visualização no Claude Code
+
+Cada agente tem sua própria cor de fundo:
+- 🟣 **Architect** - Roxo
+- 🔵 **Product** - Azul
+- 🟠 **DevOps** - Laranja
+- 🟢 **Dev** - Verde
+- 🟡 **QA** - Amarelo
+
+## 🆘 Troubleshooting
+
+### Agentes não aparecem
+```bash
+# Reiniciar sessão do Claude Code
+# ou usar /agents para recarregar
+```
+
+### Skills não funcionam
+```bash
+# Verificar se os arquivos estão em .claude/skills/
+ls -la .claude/skills/
+```
+
+### Comandos GitHub CLI falham
+```bash
+# Autenticar no GitHub
+gh auth login
+
+# Configurar repositório padrão
+gh repo set-default
+```
+
+## 📚 Recursos Adicionais
+
+- **Documentação Claude Code:** https://code.claude.com/docs
+- **GitHub CLI:** https://cli.github.com/manual
+- **Gherkin Syntax:** https://cucumber.io/docs/gherkin/
+
+## 🤝 Suporte
+
+Para questões ou melhorias:
+1. Abra uma issue com label `ai-generated`
+2. Descreva o problema ou sugestão
+3. Mencione qual agente está envolvido
+
+---
+
+> *Sistema convertido de GEMINI.md para Claude Code*
+> *Mantendo toda a semântica e funcionalidade original*

@@ -1,0 +1,8 @@
+# Claude Code local configuration
+.claude/sessions/
+.claude/cache/
+.claude/.env
+
+# Keep agents and skills in version control
+!.claude/agents/
+!.claude/skills/
