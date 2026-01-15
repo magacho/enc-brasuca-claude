@@ -1,6 +1,6 @@
 package com.nanolink.fixtures;
 
-import com.nanolink.entity.UrlEntity;
+import com.nanolink.domain.UrlEntity;
 
 import java.time.LocalDateTime;
 
